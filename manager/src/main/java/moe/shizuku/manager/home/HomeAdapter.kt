@@ -40,36 +40,11 @@ class HomeAdapter(private val homeModel: HomeViewModel, private val appsModel: A
         val isPrimaryUser = UserHandleCompat.myUserId() == 0
 
         clear()
+        // Be-safe edition: only the status card and the wireless-debugging start card are shown
         addItem(ServerStatusViewHolder.CREATOR, status, ID_STATUS)
-
-        if (adbPermission) {
-            addItem(ManageAppsViewHolder.CREATOR, status to grantedCount, ID_APPS)
-            addItem(TerminalViewHolder.CREATOR, status, ID_TERMINAL)
+        if (isPrimaryUser && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            addItem(StartWirelessAdbViewHolder.CREATOR, null, ID_START_WADB)
         }
-
-        if (running && !adbPermission) {
-            addItem(AdbPermissionLimitedViewHolder.CREATOR, status, ID_ADB_PERMISSION_LIMITED)
-        }
-
-        if (isPrimaryUser) {
-            val root = EnvironmentUtils.isRooted()
-            val rootRestart = running && status.uid == 0
-
-            if (root) {
-                addItem(StartRootViewHolder.CREATOR, rootRestart, ID_START_ROOT)
-            }
-
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R || EnvironmentUtils.getAdbTcpPort() > 0) {
-                addItem(StartWirelessAdbViewHolder.CREATOR, null, ID_START_WADB)
-            }
-
-            addItem(StartAdbViewHolder.CREATOR, null, ID_START_ADB)
-
-            if (!root) {
-                addItem(StartRootViewHolder.CREATOR, rootRestart, ID_START_ROOT)
-            }
-        }
-        addItem(LearnMoreViewHolder.CREATOR, null, ID_LEARN_MORE)
         notifyDataSetChanged()
     }
 }

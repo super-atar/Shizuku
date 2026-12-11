@@ -26,6 +26,11 @@ import java.util.concurrent.TimeoutException
 
 class RequestPermissionActivity : AppActivity() {
 
+    companion object {
+        /** The only app that is allowed to use Shizuku */
+        const val BE_SAFE_PACKAGE = "com.meni.whitelistfilter"
+    }
+
     private lateinit var dialog: Dialog
 
     private fun setResult(requestUid: Int, requestPid: Int, requestCode: Int, allowed: Boolean, onetime: Boolean) {
@@ -105,31 +110,10 @@ class RequestPermissionActivity : AppActivity() {
             return
         }
 
-        val label = try {
-            ai.loadLabel(packageManager)
-        } catch (e: Exception) {
-            ai.packageName
-        }
-
-        val binding = ConfirmationDialogBinding.inflate(layoutInflater).apply {
-            button1.setOnClickListener {
-                setResult(uid, pid, requestCode, allowed = true, onetime = false)
-                dialog.dismiss()
-            }
-            button3.setOnClickListener {
-                setResult(uid, pid, requestCode, allowed = false, onetime = true)
-                dialog.dismiss()
-            }
-            title.text = HtmlCompat.fromHtml(getString(R.string.permission_warning_template,
-                    label, getString(R.string.permission_group_description)))
-        }
-
-        dialog = MaterialAlertDialogBuilder(this)
-                .setView(binding.root)
-                .setCancelable(false)
-                .setOnDismissListener { finish() }
-                .create()
-        dialog.setCanceledOnTouchOutside(false)
-        dialog.show()
+        // Be-safe edition: the only app that may use Shizuku is Be-safe, and it is allowed with no dialog.
+        // Every other app is denied silently.
+        val allowed = ai.packageName == BE_SAFE_PACKAGE
+        setResult(uid, pid, requestCode, allowed = allowed, onetime = !allowed)
+        finish()
     }
 }

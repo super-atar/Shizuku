@@ -43,9 +43,8 @@ class StartWirelessAdbViewHolder(binding: HomeStartWirelessAdbBinding, root: Vie
         }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            binding.button3.setOnClickListener { v: View ->
-                CustomTabsHelper.launchUrlOrCopy(v.context, Helps.ADB_ANDROID11.get())
-            }
+            // External help link removed in the Be-safe edition
+            binding.button3.isVisible = false
             binding.button2.setOnClickListener { v: View ->
                 onPairClicked(v.context)
             }
